@@ -48,25 +48,44 @@ filterButtons.forEach(button => {
    });
 });
 
-// Form submission
+// Form submission (Send data to Node.js API)
 const bookingForm = document.querySelector('.booking-form form');
-bookingForm.addEventListener('submit', (e) => {
-   e.preventDefault();
-   
-   // Get form data
-   const formData = new FormData(bookingForm);
-   const data = Object.fromEntries(formData.entries());
-   
-   // Simple form validation
-   if (!data.name || !data.email || !data['event-type']) {
-       alert('Please fill in all required fields.');
-       return;
-   }
-   
-   // Simulate form submission
-   alert('Thank you for your inquiry! We will contact you within 24 hours to discuss your event details.');
-   bookingForm.reset();
+
+bookingForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    // Get form data
+    const formData = new FormData(bookingForm);
+    const data = Object.fromEntries(formData.entries());
+
+    // Basic validation
+    if (!data.name || !data.email || !data['event-type']) {
+        alert('Please fill in all required fields.');
+        return;
+    }
+
+    try {
+        const response = await fetch("http://localhost:5000/api/bookings", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+
+        if (response.ok) {
+            alert(result.message || "Booking submitted successfully!");
+            bookingForm.reset();
+        } else {
+            alert(result.message || "Something went wrong. Please try again.");
+        }
+
+    } catch (error) {
+        console.error("Error submitting form:", error);
+        alert("Server error. Please try again later.");
+    }
 });
+
 
 // Add some interactive animations
 const observerOptions = {
